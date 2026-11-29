@@ -1,0 +1,41 @@
+erDiagram
+    CUSTOMER ||--o{ ADDRESS : has
+    CUSTOMER ||--o{ ORDER : places
+    ADDRESS ||--o{ ORDER : "ships to"
+    ORDER ||--|{ ORDER_ITEM : contains
+    PRODUCT ||--o{ ORDER_ITEM : "ordered in"
+    PRODUCT }o--o{ CATEGORY : "belongs to"
+
+    CUSTOMER {
+        string id PK
+        string name
+        string email
+    }
+    ADDRESS {
+        string id PK
+        string customer_id FK
+        string line
+        string city
+    }
+    ORDER {
+        string id PK
+        string customer_id FK
+        string address_id FK
+        datetime created_at
+        string status
+    }
+    PRODUCT {
+        string id PK
+        string name
+        decimal price
+    }
+    CATEGORY {
+        string id PK
+        string name
+    }
+    ORDER_ITEM {
+        string order_id PK, FK
+        string product_id PK, FK
+        int quantity
+        decimal unit_price
+    }
