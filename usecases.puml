@@ -1,0 +1,32 @@
+@startuml
+left to right direction
+
+actor "Відвідувач" as Guest
+actor "Клієнт" as Customer
+actor "Менеджер" as Manager
+actor "Платіжний шлюз" as Gateway
+
+Customer --|> Guest
+
+rectangle "Онлайн-магазин" {
+  usecase "Переглянути каталог товарів" as UC_Catalog
+  usecase "Відфільтрувати товари за категорією" as UC_Filter
+  usecase "Оформити замовлення" as UC_Order
+  usecase "Вказати адресу доставки" as UC_PickAddress
+  usecase "Додати нову адресу доставки" as UC_NewAddress
+  usecase "Оплатити замовлення" as UC_Pay
+  usecase "Переглянути історію замовлень" as UC_History
+  usecase "Опрацювати замовлення" as UC_Process
+}
+
+Guest --> UC_Catalog
+Customer --> UC_Order
+Customer --> UC_History
+Manager --> UC_Process
+Gateway --> UC_Pay
+
+UC_Filter .> UC_Catalog : <<extend>>
+UC_Order .> UC_PickAddress : <<include>>
+UC_Order .> UC_NewAddress : <<include>>
+UC_Order .> UC_Pay : <<include>>
+@enduml
