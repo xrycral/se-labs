@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor C as Клієнт
+    participant OS as OrderService
+    participant A as Address
+    participant P as Product
+    participant O as Order
+    participant OI as OrderItem
+
+    C->>+OS: submitOrder(customerId, items)
+    OS->>OS: validateQuantity(items)
+    OS->>+A: findAddresses(customerId)
+    A-->>-OS: addresses
+    opt у клієнта немає збережених адрес
+        OS-->>-C: requireAddress()
+        C->>+OS: addAddress(line, city)
+        OS->>+A: createAddress(customerId, line, city)
+        A-->>-OS: addressId
+    end
+    OS->>+O: createOrder(customerId, addressId, "new")
+    O-->>-OS: orderId
+    loop для кожної позиції замовлення
+        OS->>+P: getPrice(productId)
+        P-->>-OS: price
+        OS->>+OI: createItem(orderId, productId, quantity, unitPrice = price)
+        OI-->>-OS: ok
+    end
+    OS->>OS: calcTotal(orderId)
+    OS-->>-C: orderNumber, total
