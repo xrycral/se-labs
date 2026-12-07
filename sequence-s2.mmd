@@ -11,8 +11,8 @@ sequenceDiagram
     OS->>+A: findAddresses(customerId)
     A-->>-OS: addresses
     opt у клієнта немає збережених адрес
-        OS-->>-C: requireAddress()
-        C->>+OS: addAddress(line, city)
+        OS-->>C: requireAddress()
+        C->>OS: addAddress(line, city)
         OS->>+A: createAddress(customerId, line, city)
         A-->>-OS: addressId
     end

@@ -1,15 +1,12 @@
 sequenceDiagram
     actor C as Клієнт
     participant OS as OrderService
-    participant K as Cart
     participant A as Address
     participant P as Product
     participant O as Order
     participant OI as OrderItem
 
-    C->>+OS: submitOrder(customerId, addressId)
-    OS->>+K: getItems(customerId)
-    K-->>-OS: items
+    C->>+OS: submitOrder(customerId, addressId, items)
     OS->>OS: validateQuantity(items)
     OS->>+A: findAddress(addressId, customerId)
     A-->>-OS: address
@@ -22,4 +19,4 @@ sequenceDiagram
         OI-->>-OS: ok
     end
     OS->>OS: calcTotal(orderId)
-    OS-->>-C: orderNumber, total
+    OS-->>-C: orderNumber, totals
