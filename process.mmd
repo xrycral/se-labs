@@ -1,0 +1,41 @@
+flowchart TD
+    subgraph CL["Роль: Клієнт"]
+        c0(("Початок"))
+        c1["Обрати товари та кількість"]
+        c2>"submitOrder(customerId, addressId, items)"]
+        c3[/"askAddress()"/]
+        c4["Ввести нову адресу"]
+        c5>"addAddress(line, city)"]
+        c6[/"priceUpdated(newPrice)"/]
+        c7{"Підтвердити нову ціну?"}
+        c8>"confirmOrder(newPrice)"]
+        c9[/"orderNumber, total"/]
+        c10["Бачить номер замовлення і суму"]
+        c11[/"error(кількість має бути від 1 до 99)"/]
+        c12["Бачить повідомлення про помилку"]
+        cEnd(["Кінець"])
+    end
+
+    subgraph OS["Роль: OrderService"]
+        s1[/"submitOrder(customerId, addressId, items)"/]
+        sf{{"fork"}}
+        s2["Перевірити кількість: ціле число від 1 до 99"]
+        s3["Знайти адреси клієнта"]
+        sj{{"join"}}
+        s4{"Кількість коректна?"}
+        s5>"error(кількість має бути від 1 до 99)"]
+        s6{"У клієнта є адреса?"}
+        s7>"askAddress()"]
+        s8[/"addAddress(line, city)"/]
+        s9["Створити Address"]
+        s10["Отримати поточні ціни товарів"]
+        s11{"Ціна змінилась з моменту вибору товару?"}
+        s12>"priceUpdated(newPrice)"]
+        s14[/"confirmOrder(newPrice)"/]
+        s16["Створити Order зі статусом new"]
+        s17["Створити OrderItem з unit_price"]
+        s18{"Є ще позиції?"}
+        s19["Обчислити та зберегти суму в Order.total"]
+        s20>"orderNumber, total"]
+        sEnd(["Кінець"])
+    end
