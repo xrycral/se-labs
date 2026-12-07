@@ -1,0 +1,20 @@
+sequenceDiagram
+    actor C as Клієнт
+    participant OS as OrderService
+    participant P as Product
+    participant O as Order
+    participant OI as OrderItem
+
+    C->>+OS: submitOrder(customerId, addressId, items)
+    OS->>+P: getPrice(productId)
+    P-->>-OS: currentPrice
+    opt ціна змінилась з моменту вибору товару
+        OS-->>C: priceChanged(newPrice)
+        C->>OS: confirmOrder(newPrice)
+    end
+    OS->>+O: createOrder(customerId, addressId, "new")
+    O-->>-OS: orderId
+    OS->>+OI: createItem(orderId, productId, quantity, unitPrice = currentPrice)
+    OI-->>-OS: ok
+    OS->>OS: calcTotal(orderId)
+    OS-->>-C: orderNumber, total
