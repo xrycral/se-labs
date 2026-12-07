@@ -1,0 +1,16 @@
+sequenceDiagram
+    actor C as Клієнт
+    participant OS as OrderService
+    participant O as Order
+
+    C->>+OS: submitOrder(customerId, addressId, items)
+    OS->>OS: validateQuantity(items)
+    alt кількість поза межами 1..99
+        OS-->>C: error("Кількість має бути цілим числом від 1 до 99")
+    else кількість коректна
+        OS->>+O: createOrder(customerId, addressId, "new")
+        O-->>-OS: orderId
+        Note over OS,O: далі кроки сценарію S1 (позиції замовлення, сума)
+        OS-->>C: orderNumber, total
+    end
+    deactivate OS
