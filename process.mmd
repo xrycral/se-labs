@@ -1,0 +1,83 @@
+flowchart TD
+    subgraph CL["Роль: Клієнт"]
+        c0(("Початок"))
+        c1["Обрати товари та кількість"]
+        c2>"submitOrder(customerId, addressId, items)"]
+        c3[/"requireAddress()"/]
+        c4["Ввести нову адресу"]
+        c5>"addAddress(line, city)"]
+        c6[/"priceChanged(newPrice)"/]
+        c7{"Підтвердити нову ціну?"}
+        c8>"confirmOrder(newPrice)"]
+        c9[/"orderNumber, total"/]
+        c10["Бачить номер замовлення і суму"]
+        c11[/"error(кількість має бути від 1 до 99)"/]
+        c12["Бачить повідомлення про помилку"]
+        cEnd(["Кінець"])
+    end
+
+    subgraph OS["Роль: OrderService"]
+        s1[/"submitOrder(customerId, addressId, items)"/]
+        sf{{"fork"}}
+        s2["Перевірити кількість: ціле число від 1 до 99"]
+        s3["Знайти адреси клієнта"]
+        sj{{"join"}}
+        s4{"Кількість коректна?"}
+        s5>"error(кількість має бути від 1 до 99)"]
+        s6{"У клієнта є адреса?"}
+        s7>"requireAddress()"]
+        s8[/"addAddress(line, city)"/]
+        s9["Створити Address"]
+        s10["Отримати поточні ціни товарів"]
+        s11{"Ціна змінилась з моменту вибору товару?"}
+        s12>"priceChanged(newPrice)"]
+        s13{"Відповідь за 30 хв?"}
+        s14[/"confirmOrder(newPrice)"/]
+        s15["Сесія завершується, Order не створюється"]
+        s16["Створити Order зі статусом new"]
+        s17["Створити OrderItem з unit_price"]
+        s18{"Є ще позиції?"}
+        s19["Обчислити суму (не зберігається)"]
+        s20>"orderNumber, total"]
+        sEnd(["Кінець"])
+    end
+
+    c0 --> c1 --> c2
+    c2 -.-> s1
+    s1 --> sf
+    sf --> s2
+    sf --> s3
+    s2 --> sj
+    s3 --> sj
+    sj --> s4
+    s4 -- ні --> s5
+    s5 -.-> c11
+    c11 --> c12 --> cEnd
+    s5 --> sEnd
+    s4 -- так --> s6
+    s6 -- ні --> s7
+    s7 -.-> c3
+    c3 --> c4 --> c5
+    c5 -.-> s8
+    s8 --> s9 --> s10
+    s6 -- так --> s10
+    s10 --> s11
+    s11 -- так --> s12
+    s12 -.-> c6
+    c6 --> c7
+    c7 -- так --> c8
+    c8 -.-> s14
+    c7 -- ні --> cEnd
+    s12 --> s13
+    s13 -- так --> s14
+    s13 -- ні --> s15
+    s15 --> sEnd
+    s14 --> s16
+    s11 -- ні --> s16
+    s16 --> s17 --> s18
+    s18 -- так --> s17
+    s18 -- ні --> s19
+    s19 --> s20
+    s20 -.-> c9
+    c9 --> c10 --> cEnd
+    s20 --> sEnd
