@@ -1,26 +1,47 @@
 @startuml
 left to right direction
 
-rectangle "Онлайн-магазин" {
+rectangle "Онлайн-магазин (межа системи)" {
   component "Web UI" as UI
   component "REST API" as API
   component "OrderService" as OS
   component "CatalogService" as CS
   component "Data Access" as DAL
   database "Relational DB" as DB
-  component "Identity Provider" as IDP
+
+  interface "IOrderApi" as IOrderApi
+  interface "ICatalogApi" as ICatalogApi
+  interface "IOrderService" as IOrderService
+  interface "ICatalogService" as ICatalogService
+  interface "IOrderRepository" as IOrderRepository
+  interface "IAddressRepository" as IAddressRepository
+  interface "ICatalogRepository" as ICatalogRepository
+  interface "ISql" as ISql
 }
 
-component "Payment Gateway" as PAY
-component "Email Service" as MAIL
+component "Identity Provider (OAuth 2.0 / OIDC)" as IDP
+interface "IOAuth" as IOAuth
 
-UI --> API
-API --> OS
-API --> CS
-API --> IDP
-OS --> DAL
-CS --> DAL
-DAL --> DB
-OS --> PAY
-OS --> MAIL
+' provided-інтерфейси
+API - IOrderApi
+API - ICatalogApi
+OS - IOrderService
+CS - ICatalogService
+DAL - IOrderRepository
+DAL - IAddressRepository
+DAL - ICatalogRepository
+DB - ISql
+IDP - IOAuth
+
+' required-інтерфейси
+UI ..> IOrderApi : requires
+UI ..> ICatalogApi : requires
+API ..> IOrderService : requires
+API ..> ICatalogService : requires
+API ..> IOAuth : requires
+OS ..> IOrderRepository : requires
+OS ..> IAddressRepository : requires
+OS ..> ICatalogRepository : requires
+CS ..> ICatalogRepository : requires
+DAL ..> ISql : requires
 @enduml
