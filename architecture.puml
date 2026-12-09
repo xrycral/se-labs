@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+
+rectangle "Онлайн-магазин" {
+  component "Web UI" as UI
+  component "REST API" as API
+  component "OrderService" as OS
+  component "CatalogService" as CS
+  component "Data Access" as DAL
+  database "Relational DB" as DB
+  component "Identity Provider" as IDP
+}
+
+component "Payment Gateway" as PAY
+component "Email Service" as MAIL
+
+UI --> API
+API --> OS
+API --> CS
+API --> IDP
+OS --> DAL
+CS --> DAL
+DAL --> DB
+OS --> PAY
+OS --> MAIL
+@enduml
